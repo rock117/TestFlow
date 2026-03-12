@@ -1,0 +1,129 @@
+id: graphql-api
+name: GraphQL API Tests
+description: Test suite for GraphQL endpoints
+tags:
+  - graphql
+enabled: true
+
+tests:
+  - id: graphql-introspection
+    name: GraphQL Introspection Query
+    description: Verify GraphQL schema is queryable
+    tags:
+      - introspection
+      - smoke
+    request:
+      method: POST
+      url: /graphql
+      protocol: graphql
+      graphql:
+        query: |
+          query IntrospectionQuery {
+            __schema {
+              types {
+                name
+              }
+            }
+          }
+    assertions:
+      - type: status
+        operator: equals
+        expected: 200
+      - type: jsonPath
+        path: $.data.__schema
+        operator: exists
+        message: Schema should be returned
+
+  - id: graphql-get-user
+    name: Get User Query
+    description: Query user by ID
+    tags:
+      - query
+    dependencies:
+      - testName: login-success
+        suite: auth-api
+    request:
+      method: POST
+      url: /graphql
+      protocol: graphql
+      headers:
+        Authorization: Bearer ${ctx.authToken}
+      graphql:
+        query: |
+          query GetUser($id: ID!) {
+            user(id: $id) {
+              id
+              name
+              email
+              createdAt
+            }
+          }
+        variables:
+          id: ${ctx.userId}
+    assertions:
+      - type: status
+        operator: equals
+        expected: 200
+      - type: jsonPath
+        path: $.data.user
+        operator: exists
+        message: User should be returned
+      - type: jsonPath
+        path: $.errors
+        operator: notExists
+        message: No errors should be returned
+
+  - id: graphql-create-order
+    name: Create Order Mutation
+    description: Create a new order via GraphQL
+    tags:
+      - mutation
+    dependencies:
+      - testName: login-success
+        suite: auth-api
+    request:
+      method: POST
+      url: /graphql
+      protocol: graphql
+      headers:
+        Authorization: Bearer ${ctx.authToken}
+      graphql:
+        query: |
+          mutation CreateOrder($input: CreateOrderInput!) {
+            createOrder(input: $input) {
+              id
+              status
+              total
+              items {
+                productId
+                quantity
+                price
+              }
+            }
+          }
+        variables:
+          input:
+            items:
+              - productId: "prod-001"
+                quantity: 2
+            shippingAddress:
+              street: "123 Test St"
+              city: "Test City"
+              zipCode: "12345"
+    assertions:
+      - type: status
+        operator: equals
+        expected: 200
+      - type: jsonPath
+        path: $.data.createOrder.id
+        operator: exists
+        message: Order ID should be returned
+      - type: jsonPath
+        path: $.data.createOrder.status
+        operator: equals
+        expected: PENDING
+        message: Order status should be PENDING
+    extract:
+      - name: orderId
+        type: jsonPath
+        path: $.data.createOrder.id

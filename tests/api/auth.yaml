@@ -1,0 +1,118 @@
+id: auth-api
+name: Authentication API Tests
+description: Test suite for authentication endpoints
+tags:
+  - auth
+  - critical
+enabled: true
+
+tests:
+  - id: login-success
+    name: Login with valid credentials
+    description: Test user login with correct username and password
+    tags:
+      - login
+      - smoke
+    request:
+      method: POST
+      url: /api/auth/login
+      headers:
+        Content-Type: application/json
+      body:
+        username: ${env.TEST_USERNAME}
+        password: ${env.TEST_PASSWORD}
+    assertions:
+      - type: status
+        operator: equals
+        expected: 200
+        message: Status should be 200
+      - type: jsonPath
+        path: $.success
+        operator: equals
+        expected: true
+        message: Response should indicate success
+      - type: jsonPath
+        path: $.data.token
+        operator: exists
+        message: Token should be present
+      - type: responseTime
+        operator: lessThan
+        expected: 2000
+        message: Response time should be less than 2 seconds
+    extract:
+      - name: authToken
+        type: jsonPath
+        path: $.data.token
+      - name: userId
+        type: jsonPath
+        path: $.data.user.id
+
+  - id: login-invalid-password
+    name: Login with invalid password
+    description: Test login with wrong password
+    tags:
+      - login
+      - negative
+    request:
+      method: POST
+      url: /api/auth/login
+      headers:
+        Content-Type: application/json
+      body:
+        username: ${env.TEST_USERNAME}
+        password: wrongpassword
+    assertions:
+      - type: status
+        operator: equals
+        expected: 401
+        message: Status should be 401 Unauthorized
+      - type: jsonPath
+        path: $.success
+        operator: equals
+        expected: false
+        message: Response should indicate failure
+
+  - id: get-current-user
+    name: Get current user profile
+    description: Retrieve authenticated user information
+    tags:
+      - user
+      - authenticated
+    dependencies:
+      - testName: login-success
+    request:
+      method: GET
+      url: /api/user/me
+      headers:
+        Authorization: Bearer ${ctx.authToken}
+    assertions:
+      - type: status
+        operator: equals
+        expected: 200
+      - type: jsonPath
+        path: $.data.id
+        operator: exists
+      - type: jsonPath
+        path: $.data.email
+        operator: exists
+
+  - id: logout
+    name: User logout
+    description: Test user logout functionality
+    tags:
+      - logout
+    dependencies:
+      - testName: login-success
+    request:
+      method: POST
+      url: /api/auth/logout
+      headers:
+        Authorization: Bearer ${ctx.authToken}
+    assertions:
+      - type: status
+        operator: equals
+        expected: 200
+      - type: jsonPath
+        path: $.success
+        operator: equals
+        expected: true

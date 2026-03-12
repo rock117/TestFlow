@@ -1,0 +1,120 @@
+id: users-api
+name: Users API Tests
+description: Test suite for user management endpoints
+baseUrl: ${env.API_BASE_URL}
+tags:
+  - users
+  - crud
+defaultHeaders:
+  Content-Type: application/json
+
+tests:
+  - id: list-users
+    name: List all users
+    description: Get paginated list of users
+    tags:
+      - list
+      - read
+    request:
+      method: GET
+      url: /api/users
+      params:
+        page: 1
+        limit: 10
+    assertions:
+      - type: status
+        operator: equals
+        expected: 200
+      - type: jsonPath
+        path: $.data
+        operator: type
+        expected: array
+      - type: jsonPath
+        path: $.pagination.total
+        operator: greaterThanOrEqual
+        expected: 0
+
+  - id: create-user
+    name: Create new user
+    description: Create a new user account
+    tags:
+      - create
+      - write
+    request:
+      method: POST
+      url: /api/users
+      body:
+        name: Test User
+        email: testuser@example.com
+        password: Test@123456
+    assertions:
+      - type: status
+        operator: equals
+        expected: 201
+      - type: jsonPath
+        path: $.data.id
+        operator: exists
+      - type: jsonPath
+        path: $.data.email
+        operator: equals
+        expected: testuser@example.com
+    extract:
+      - name: newUserId
+        type: jsonPath
+        path: $.data.id
+
+  - id: get-user-by-id
+    name: Get user by ID
+    description: Retrieve specific user details
+    tags:
+      - read
+    dependencies:
+      - testName: create-user
+    request:
+      method: GET
+      url: /api/users/${ctx.newUserId}
+    assertions:
+      - type: status
+        operator: equals
+        expected: 200
+      - type: jsonPath
+        path: $.data.id
+        operator: equals
+        expected: ${ctx.newUserId}
+
+  - id: update-user
+    name: Update user
+    description: Update user information
+    tags:
+      - update
+      - write
+    dependencies:
+      - testName: create-user
+    request:
+      method: PUT
+      url: /api/users/${ctx.newUserId}
+      body:
+        name: Updated Test User
+    assertions:
+      - type: status
+        operator: equals
+        expected: 200
+      - type: jsonPath
+        path: $.data.name
+        operator: equals
+        expected: Updated Test User
+
+  - id: delete-user
+    name: Delete user
+    description: Remove user from system
+    tags:
+      - delete
+    dependencies:
+      - testName: create-user
+    request:
+      method: DELETE
+      url: /api/users/${ctx.newUserId}
+    assertions:
+      - type: status
+        operator: equals
+        expected: 204
