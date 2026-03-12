@@ -10,9 +10,13 @@
   "scripts": {
     "build": "tsc",
     "dev": "ts-node src/cli/index.ts",
+    "dev:bun": "bun run src/cli/index.ts",
     "test": "ts-node src/cli/index.ts run",
+    "test:bun": "bun run src/cli/index.ts run",
     "lint": "eslint src --ext .ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "cli": "ts-node src/cli/index.ts",
+    "cli:bun": "bun run src/cli/index.ts"
   },
   "keywords": [
     "api-testing",

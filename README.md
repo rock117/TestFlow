@@ -4,6 +4,7 @@
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue)](https://www.typescriptlang.org/)
 [![Node](https://img.shields.io/badge/Node.js-18+-green)](https://nodejs.org/)
+[![Bun](https://img.shields.io/badge/Bun-1.0+-purple)](https://bun.sh/)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 ## ✨ 特性
@@ -20,6 +21,8 @@
 
 ## 📦 安装
 
+### 使用 npm
+
 ```bash
 # 克隆项目
 git clone https://github.com/rock117/TestFlow.git
@@ -30,6 +33,54 @@ npm install
 
 # 编译项目
 npm run build
+```
+
+### 使用 Bun (推荐)
+
+[Bun](https://bun.sh/) 是一个快速的一体化 JavaScript 运行时，提供更快的依赖安装和执行速度。
+
+```bash
+# 克隆项目
+git clone https://github.com/rock117/TestFlow.git
+cd TestFlow
+
+# 安装依赖 (比 npm 快 20-30 倍)
+bun install
+
+# 编译项目
+bun run build
+
+# 或者直接运行 (无需编译)
+bun run src/cli/index.ts run ./tests/api
+```
+
+### 运行测试
+
+```bash
+# 使用 npm
+npm run dev -- run ./tests/api -e dev
+
+# 使用 bun (更快)
+bun run dev:bun -- run ./tests/api -e dev
+
+# 或者全局安装后直接使用
+testflow run ./tests/api -e dev
+```
+
+### 使用 Bun (推荐)
+
+[Bun](https://bun.sh/) 是一个快速的一体化 JavaScript 运行时，提供更快的依赖安装和执行速度。
+
+```bash
+# 克隆项目
+git clone https://github.com/rock117/TestFlow.git
+cd TestFlow
+
+# 安装依赖 (比 npm 快 10-20 倍)
+bun install
+
+# 编译项目
+bun run build
 ```
 
 ## 🚀 快速开始
@@ -109,6 +160,8 @@ export default createTestSuite({
 
 ### 3. 运行测试
 
+#### 使用 npm
+
 ```bash
 # 运行所有测试 (使用 dev 环境)
 npm test
@@ -124,6 +177,23 @@ node dist/cli/index.js run ./tests/api --tags smoke,critical
 
 # 启用邮件通知
 node dist/cli/index.js run ./tests/api --email
+```
+
+#### 使用 Bun (更快)
+```bash
+# 运行所有测试 (使用 dev 环境)
+bun test:bun
+
+# 指定环境运行
+bun run dev:bun -- run -e staging
+
+# 使用 CLI
+bun run src/cli/index.ts run ./tests/api -e dev
+
+# 过滤标签
+bun run src/cli/index.ts run ./tests/api --tags smoke,critical
+# 启用邮件通知
+bun run src/cli/index.ts run ./tests/api --email
 ```
 
 ## 📖 文档
@@ -323,6 +393,8 @@ TestFlow/
 
 ## 🔧 开发
 
+### 使用 npm
+
 ```bash
 # 开发模式
 npm run dev -- run ./tests/api
@@ -336,6 +408,20 @@ npm run lint
 # 编译
 npm run build
 ```
+
+### 使用 Bun
+
+```bash
+# 开发模式 (更快)
+bun run dev:bun -- run ./tests/api
+
+# 类型检查
+bun run typecheck
+
+# 编译
+bun run build
+```
+
 
 ## 📄 License
 
