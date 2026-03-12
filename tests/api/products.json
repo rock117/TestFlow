@@ -1,0 +1,176 @@
+{
+  "id": "products-api",
+  "name": "Products API Tests",
+  "description": "Test suite for product management endpoints",
+  "tags": ["products", "crud"],
+  "enabled": true,
+  "baseUrl": "${env.API_BASE_URL}",
+  "defaultHeaders": {
+    "Content-Type": "application/json"
+  },
+  "tests": [
+    {
+      "id": "list-products",
+      "name": "List all products",
+      "description": "Get paginated list of products",
+      "tags": ["list", "read"],
+      "request": {
+        "method": "GET",
+        "url": "/api/products",
+        "params": {
+          "page": 1,
+          "limit": 20
+        }
+      },
+      "assertions": [
+        {
+          "type": "status",
+          "operator": "equals",
+          "expected": 200,
+          "message": "Status should be 200"
+        },
+        {
+          "type": "jsonPath",
+          "path": "$.data",
+          "operator": "type",
+          "expected": "array"
+        },
+        {
+          "type": "responseTime",
+          "operator": "lessThan",
+          "expected": 1000
+        }
+      ]
+    },
+    {
+      "id": "create-product",
+      "name": "Create new product",
+      "description": "Create a new product",
+      "tags": ["create", "write"],
+      "request": {
+        "method": "POST",
+        "url": "/api/products",
+        "body": {
+          "name": "Test Product",
+          "description": "A test product for testing",
+          "price": 99.99,
+          "category": "electronics",
+          "stock": 100
+        }
+      },
+      "assertions": [
+        {
+          "type": "status",
+          "operator": "equals",
+          "expected": 201
+        },
+        {
+          "type": "jsonPath",
+          "path": "$.data.id",
+          "operator": "exists"
+        },
+        {
+          "type": "jsonPath",
+          "path": "$.data.name",
+          "operator": "equals",
+          "expected": "Test Product"
+        }
+      ],
+      "extract": [
+        {
+          "name": "productId",
+          "type": "jsonPath",
+          "path": "$.data.id"
+        }
+      ]
+    },
+    {
+      "id": "get-product-by-id",
+      "name": "Get product by ID",
+      "description": "Retrieve specific product details",
+      "tags": ["read"],
+      "dependencies": [
+        {
+          "testName": "create-product"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "/api/products/${ctx.productId}"
+      },
+      "assertions": [
+        {
+          "type": "status",
+          "operator": "equals",
+          "expected": 200
+        },
+        {
+          "type": "jsonPath",
+          "path": "$.data.id",
+          "operator": "equals",
+          "expected": "${ctx.productId}"
+        }
+      ]
+    },
+    {
+      "id": "update-product",
+      "name": "Update product",
+      "description": "Update product information",
+      "tags": ["update", "write"],
+      "dependencies": [
+        {
+          "testName": "create-product"
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "url": "/api/products/${ctx.productId}",
+        "body": {
+          "name": "Updated Test Product",
+          "price": 149.99
+        }
+      },
+      "assertions": [
+        {
+          "type": "status",
+          "operator": "equals",
+          "expected": 200
+        },
+        {
+          "type": "jsonPath",
+          "path": "$.data.name",
+          "operator": "equals",
+          "expected": "Updated Test Product"
+        },
+        {
+          "type": "jsonPath",
+          "path": "$.data.price",
+          "operator": "equals",
+          "expected": 149.99
+        }
+      ]
+    },
+    {
+      "id": "delete-product",
+      "name": "Delete product",
+      "description": "Remove product from system",
+      "tags": ["delete"],
+      "dependencies": [
+        {
+          "testName": "create-product"
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "/api/products/${ctx.productId}"
+      },
+      "assertions": [
+        {
+          "type": "status",
+          "operator": "equals",
+          "expected": 204
+        }
+      ]
+    }
+  ]
+}

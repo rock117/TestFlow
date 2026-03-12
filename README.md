@@ -10,14 +10,16 @@
 ## ✨ 特性
 
 - 🔥 **多协议支持** - REST API 和 GraphQL 测试
-- 📦 **混合模式** - YAML/JSON 配置文件 + TypeScript 代码定义测试
+- 📦 **混合模式** - YAML/JSON/CSV 配置文件 + TypeScript 代码定义测试
 - 🔗 **依赖管理** - API 之间的依赖关系自动调度执行
-- 📊 **多数据源** - 从文件、MySQL、PostgreSQL 加载测试数据
+- 📊 **多数据源** - 从文件(YAML/JSON/CSV)、MySQL、PostgreSQL 加载测试数据
 - ✅ **丰富断言** - 内置多种断言类型，支持自定义断言
 - 📈 **测试报表** - HTML、JSON、JUnit 格式报表
 - 📧 **邮件通知** - 测试完成后自动发送邮件报告
 - 🌍 **多环境** - 支持 dev/staging/prod 多套环境配置
 - 🔌 **插件系统** - 灵活的插件扩展机制
+
+- 🚀 **高性能** - 支持 Node.js 和 Bun 运行时
 
 ## 📦 安装
 
@@ -156,6 +158,49 @@ export default createTestSuite({
   name: 'Order Flow Tests',
   tests: [loginTest]
 });
+```
+
+**JSON 方式** (`tests/api/products.json`):
+
+```json
+{
+  "id": "products-api",
+  "name": "Products API Tests",
+  "tags": ["products", "crud"],
+  "tests": [
+    {
+      "id": "list-products",
+      "name": "List all products",
+      "request": {
+        "method": "GET",
+        "url": "/api/products",
+        "params": { "page": 1, "limit": 20 }
+      },
+      "assertions": [
+        { "type": "status", "operator": "equals", "expected": 200 },
+        { "type": "jsonPath", "path": "$.data", "operator": "type", "expected": "array" }
+      ]
+    },
+    {
+      "id": "create-product",
+      "name": "Create new product",
+      "request": {
+        "method": "POST",
+        "url": "/api/products",
+        "body": {
+          "name": "Test Product",
+          "price": 99.99
+        }
+      },
+      "assertions": [
+        { "type": "status", "operator": "equals", "expected": 201 }
+      ],
+      "extract": [
+        { "name": "productId", "type": "jsonPath", "path": "$.data.id" }
+      ]
+    }
+  ]
+}
 ```
 
 ### 3. 运行测试
@@ -369,7 +414,48 @@ runner.registerPlugin(new MyPlugin());
 ```
 
 ## 📁 项目结构
-
+```
+TestFlow/
+├── src/
+│   ├── core/           # 核心引擎 (Runner, Scheduler, Context)
+│   ├── loaders/        # 数据加载器 (File, Database)
+│   ├── http/           # HTTP 客户端 (REST, GraphQL)
+│   ├── assertions/     # 断言系统
+│   ├── reporters/      # 报表生成器
+│   ├── plugins/        # 插件系统
+│   ├── types/          # TypeScript 类型定义
+│   ├── utils/          # 工具函数
+│   └── cli/            # 命令行工具
+├── tests/
+│   ├── api/            # YAML/JSON 测试配置
+│   │   ├── auth.yaml      # 认证测试 (YAML)
+│   │   ├── users.yaml      # 用户测试 (YAML)
+│   │   ├── products.json  # 产品测试 (JSON)
+│   │   └── health.json    # 健康检查 (JSON)
+│   └── suites/         # TypeScript 测试套件
+├── config/
+│   └── environments/   # 环境配置文件
+├── reports/            # 测试报表输出目录
+└── package.json
+```
+TestFlow/
+├── src/
+│   ├── core/           # 核心引擎 (Runner, Scheduler, Context)
+│   ├── loaders/        # 数据加载器 (File, Database)
+│   ├── http/           # HTTP 客户端 (REST, GraphQL)
+│   ├── assertions/     # 断言系统
+│   ├── reporters/      # 报表生成器
+│   ├── plugins/        # 插件系统
+│   ├── types/          # TypeScript 类型定义
+│   ├── utils/          # 工具函数
+│   └── cli/            # 命令行工具
+├── tests/
+│   ├── api/            # YAML/JSON 测试配置
+│   └── suites/         # TypeScript 测试套件
+├── config/
+│   └── environments/   # 环境配置文件
+├── reports/            # 测试报表输出目录
+└── package.json
 ```
 TestFlow/
 ├── src/

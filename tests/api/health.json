@@ -1,0 +1,55 @@
+{
+  "id": "health-check",
+  "name": "System Health Check",
+  "description": "Basic health check endpoints",
+  "tags": ["health", "smoke", "monitoring"],
+  "tests": [
+    {
+      "id": "health-api",
+      "name": "Health Endpoint",
+      "request": {
+        "method": "GET",
+        "url": "/health"
+      },
+      "assertions": [
+        {
+          "type": "status",
+          "operator": "equals",
+          "expected": 200
+        },
+        {
+          "type": "responseTime",
+          "operator": "lessThan",
+          "expected": 500,
+          "message": "Health check should respond quickly"
+        }
+      ]
+    },
+    {
+      "id": "status-api",
+      "name": "Status Endpoint",
+      "request": {
+        "method": "GET",
+        "url": "/api/status"
+      },
+      "assertions": [
+        {
+          "type": "status",
+          "operator": "equals",
+          "expected": 200
+        },
+        {
+          "type": "jsonPath",
+          "path": "$.status",
+          "operator": "equals",
+          "expected": "healthy"
+        },
+        {
+          "type": "jsonPath",
+          "path": "$.services",
+          "operator": "exists"
+        }
+      ]
+    }
+  ]
+}
